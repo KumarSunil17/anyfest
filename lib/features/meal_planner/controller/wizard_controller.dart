@@ -70,6 +70,27 @@ class MealPlannerWizardController extends GetxController {
   // Step 11: Cooking Skill
   var cookingSkill = 'Can make noodles'.obs;
 
+  // Meal Count Helper
+  int get totalWeeklyMeals {
+    final frequency = cookingFrequency.value;
+    switch (frequency) {
+      case 'Daily 3 meals':
+        return 21;
+      case 'Daily 2 meals':
+        return 14;
+      case '5 times a week':
+        return 5;
+      case '3 times a week':
+        return 3;
+      case 'Weekend only':
+        return 2;
+      case 'Once a week':
+        return 1;
+      default:
+        return 21;
+    }
+  }
+
   // Logic
   bool get canGoNext {
     switch (currentStep.value) {
@@ -150,7 +171,7 @@ class MealPlannerWizardController extends GetxController {
   Future<void> calculateResults() async {
     isCalculating.value = true;
     // Simulate API call
-    await Future.delayed(const Duration(seconds: 2));
+    // await Future.delayed(const Duration(seconds: 2));
 
     // Mock calculations
     double bmi = weight.value / ((height.value / 100) * (height.value / 100));

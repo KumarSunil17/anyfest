@@ -205,6 +205,21 @@ class Step10PreferencesBudget extends GetView<MealPlannerWizardController> {
                             controller.weeklyBudget.value = val.end,
                         activeColor: AppTheme.primaryColor,
                       ),
+                      Obx(() {
+                        final meals = controller.totalWeeklyMeals;
+                        final budgetPerMeal =
+                            controller.weeklyBudget.value /
+                            (meals > 0 ? meals : 1);
+                        return Text(
+                          "≈ ₹${budgetPerMeal.toStringAsFixed(0)} per meal",
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.grey,
+                          ),
+                        );
+                      }),
+                      SizedBox(height: 20),
                     ],
                   ),
                 ),
@@ -221,57 +236,143 @@ class Step10PreferencesBudget extends GetView<MealPlannerWizardController> {
   }
 
   Widget _buildWeekdaySelector() {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: controller.weekdayDietPreference.keys
-            .map(
-              (day) => Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: Column(
-                  children: [
-                    Text(
-                      day,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Obx(() {
-                      final current = controller.weekdayDietPreference[day];
-                      return GestureDetector(
-                        onTap: () {
-                          controller.weekdayDietPreference[day] =
-                              current == 'Non-Veg' ? 'Veg' : 'Non-Veg';
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 8,
-                          ),
-                          decoration: BoxDecoration(
-                            color: current == 'Veg'
-                                ? Colors.green
-                                : AppTheme.primaryColor,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            current!,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 10,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                      );
-                    }),
-                  ],
+    return Obx(() {
+      final frequency = controller.cookingFrequency.value;
+      List<String> activeDays = [];
+
+      switch (frequency) {
+        case 'Daily 3 meals':
+        case 'Daily 2 meals':
+          activeDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+          break;
+        case '5 times a week':
+          activeDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+          break;
+        case '3 times a week':
+          activeDays = ['Mon', 'Wed', 'Fri'];
+          break;
+        case 'Weekend only':
+          activeDays = ['Sat', 'Sun'];
+          break;
+        case 'Once a week':
+          activeDays = ['Sun'];
+          break;
+        default:
+          activeDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      }
+
+      return Column(
+        children: activeDays.map((day) {
+          final current = controller.weekdayDietPreference[day] ?? 'Veg';
+          final isVeg = current == 'Veg';
+
+          return Container(
+            margin: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: Colors.grey.withValues(alpha: 0.1)),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.02),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
                 ),
+              ],
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        day,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      Text(
+                        isVeg ? "Light & Healthy" : "Protein Packed",
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AppTheme.textSecondaryColor,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: Colors.grey.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    children: [
+                      _buildDietToggleOption(
+                        icon: LucideIcons.leaf,
+                        label: "Veg",
+                        isSelected: isVeg,
+                        activeColor: Colors.green,
+                        onTap: () =>
+                            controller.weekdayDietPreference[day] = 'Veg',
+                      ),
+                      _buildDietToggleOption(
+                        icon: LucideIcons.beef,
+                        label: "Non-Veg",
+                        isSelected: !isVeg,
+                        activeColor: AppTheme.primaryColor,
+                        onTap: () =>
+                            controller.weekdayDietPreference[day] = 'Non-Veg',
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
+        }).toList(),
+      );
+    });
+  }
+
+  Widget _buildDietToggleOption({
+    required IconData icon,
+    required String label,
+    required bool isSelected,
+    required Color activeColor,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: isSelected ? activeColor : Colors.transparent,
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              icon,
+              size: 16,
+              color: isSelected ? Colors.white : AppTheme.textSecondaryColor,
+            ),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+                color: isSelected ? Colors.white : AppTheme.textSecondaryColor,
               ),
-            )
-            .toList(),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -357,26 +458,41 @@ class Step11CookingSkill extends GetView<MealPlannerWizardController> {
       },
     ];
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          "Cooking level",
-          style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(height: 24),
-        ...levels.map(
-          (l) => Obx(
-            () => SelectionCard(
-              title: l['title'] as String,
-              subtitle: l['sub'] as String,
-              icon: l['icon'] as IconData,
-              isSelected: controller.cookingSkill.value == l['title'],
-              onTap: () => controller.cookingSkill.value = l['title'] as String,
-            ),
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            "Cooking level",
+            style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
           ),
-        ),
-      ],
+          Text(
+            "Helps us to personalize your diet plans",
+            style: const TextStyle(color: AppTheme.textSecondaryColor),
+          ),
+          const SizedBox(height: 24),
+          ListView(
+            shrinkWrap: true,
+            physics: AlwaysScrollableScrollPhysics(),
+            children: levels
+                .map(
+                  (l) => Obx(
+                    () => SelectionCard(
+                      title: l['title'] as String,
+                      subtitle: l['sub'] as String,
+                      icon: l['icon'] as IconData,
+                      isSelected: controller.cookingSkill.value == l['title'],
+                      onTap: () =>
+                          controller.cookingSkill.value = l['title'] as String,
+                    ),
+                  ),
+                )
+                .toList(),
+          ),
+          const SizedBox(height: 24),
+        ],
+      ),
     );
   }
 }

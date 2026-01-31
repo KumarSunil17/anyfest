@@ -19,7 +19,10 @@ class Step12Results extends GetView<MealPlannerWizardController> {
               const SizedBox(height: 24),
               Text(
                 "Calculating your personalized plan...",
-                style: TextStyle(fontSize: 18, color: AppTheme.textSecondaryColor),
+                style: TextStyle(
+                  fontSize: 18,
+                  color: AppTheme.textSecondaryColor,
+                ),
               ),
             ],
           ),
@@ -29,7 +32,8 @@ class Step12Results extends GetView<MealPlannerWizardController> {
       final results = controller.results;
       if (results.isEmpty) return const SizedBox.shrink();
 
-      return SingleChildScrollView(
+      return Padding(
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -39,70 +43,112 @@ class Step12Results extends GetView<MealPlannerWizardController> {
             ),
             const SizedBox(height: 8),
             Text(
-              "We've analyzed your data to create the optimal plan.",
+              "Here's what we have calculated based on your profile. ",
               style: TextStyle(color: AppTheme.textSecondaryColor),
             ),
-            const SizedBox(height: 32),
-            
-            const Text("Your Health Metrics", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 16),
-            
-            GridView.count(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              crossAxisCount: 2,
-              mainAxisSpacing: 16,
-              crossAxisSpacing: 16,
-              childAspectRatio: 1.3,
-              children: [
-                _buildMetricCard("BMI", results['bmi'], results['bmi_status'], LucideIcons.scale),
-                _buildMetricCard("BMR", "${results['bmr']}", "kcal/day", LucideIcons.zap),
-                _buildMetricCard("TDEE", "${results['tdee']}", "kcal/day", LucideIcons.flame),
-                _buildMetricCard("Daily Goal", "${results['daily_goal']}", "kcal", LucideIcons.target),
-              ],
-            ),
-            
             const SizedBox(height: 24),
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                gradient: AppTheme.primaryGradient,
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppTheme.primaryColor.withValues(alpha: 0.3),
-                    blurRadius: 15,
-                    offset: const Offset(0, 8),
-                  ),
-                ],
-              ),
-              child: Row(
+
+            Expanded(
+              child: ListView(
                 children: [
-                  const Icon(LucideIcons.armchair, color: Colors.white, size: 32),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                  const Text(
+                    "Your Health Metrics",
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 16),
+
+                  GridView.count(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    crossAxisCount: 2,
+                    mainAxisSpacing: 16,
+                    crossAxisSpacing: 16,
+                    childAspectRatio: 1.3,
+                    children: [
+                      _buildMetricCard(
+                        "BMI",
+                        results['bmi'],
+                        results['bmi_status'],
+                        LucideIcons.scale,
+                      ),
+                      _buildMetricCard(
+                        "BMR",
+                        "${results['bmr']}",
+                        "kcal/day",
+                        LucideIcons.zap,
+                      ),
+                      _buildMetricCard(
+                        "TDEE",
+                        "${results['tdee']}",
+                        "kcal/day",
+                        LucideIcons.flame,
+                      ),
+                      _buildMetricCard(
+                        "Daily Goal",
+                        "${results['daily_goal']}",
+                        "kcal",
+                        LucideIcons.target,
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 24),
+                  Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: Colors.blue),
+                      color: Colors.blue.shade50,
+                    ),
+                    child: Row(
                       children: [
-                        const Text("Protein Target", style: TextStyle(color: Colors.white70, fontSize: 14)),
-                        Text(
-                          "${results['protein']}g per day",
-                          style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold),
+                        Icon(
+                          LucideIcons.dumbbell,
+                          color: Colors.blue,
+                          size: 32,
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                "Protein Target",
+                                style: TextStyle(
+                                  color: Colors.blue,
+                                  fontSize: 14,
+                                ),
+                              ),
+                              Text(
+                                "${results['protein']}g per day",
+                                style: const TextStyle(
+                                  color: Colors.blue,
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                     ),
                   ),
+                  const SizedBox(height: 40),
                 ],
               ),
             ),
-            const SizedBox(height: 40),
           ],
         ),
       );
     });
   }
 
-  Widget _buildMetricCard(String title, String value, String subtitle, IconData icon) {
+  Widget _buildMetricCard(
+    String title,
+    String value,
+    String subtitle,
+    IconData icon,
+  ) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -125,11 +171,30 @@ class Step12Results extends GetView<MealPlannerWizardController> {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(value, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-              Text(subtitle, style: TextStyle(fontSize: 12, color: AppTheme.textSecondaryColor)),
+              Text(
+                value,
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              Text(
+                subtitle,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: AppTheme.textSecondaryColor,
+                ),
+              ),
             ],
           ),
-          Text(title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.grey)),
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+              color: Colors.grey,
+            ),
+          ),
         ],
       ),
     );
