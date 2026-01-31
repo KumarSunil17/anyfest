@@ -1,0 +1,33 @@
+The workflow will be like this:
+
+HomePage/Entry Page:
+    1. Top bar with app name and user profile icon
+    2. Weekly meal plan with current streak
+    3. Grid for top receipes
+    4. Bottom navigation bar with icons for Home, Recipes, Shop, Cart with center floated Assistance Floating action button
+    5. Upon clicking on Fab it will open AI Kitchen Assistant Sheet
+    
+AI Kitchen Assistant Sheet:
+    1. AI Food scanner
+    2. Weekly meal planner
+
+Weekly meal planner:
+    1. Weekly meal plan with current streak
+    2. Grid for today's progress, Health metrices, Daily target, Protein, Maintain weight, BMI
+    3. Update you health profile
+
+Health profile:
+    1. Ask gender (Show info that men need more calories than women due to muscular mass)
+    2. Ask month and year of birth to calculate age
+    3. Ask height and weight. Units can be choosen from Lbs and KGs
+    4. Primary goal of diet ( Lose weight, Maintain weight, Gain weight)
+    5. Target weight (Only if goal is to lose or gain weight)
+    6. How fast you want to achieve your target (Slow i.e. 0.25kg/week, Medium i.e. 0.5kg/week, Fast i.e. 1kg/week)
+    7. Activity level (Sedentary, Lightly active, Moderately active, Very active, Extra active)
+    8. Diet preference (Vegetarian, Non-vegetarian, Vegan, Keto, Paleo, Mediterranean, etc.)
+    9. Allergies if any (List of allergies) and food dislikes (List of food dislikes i.e. eggplant)
+    10. Food preferences (List of food preferences i.e. Indian, Italian, Mexican, etc.) and Health goal (Muscle gain, Heart health, Better digestion, More energy), Cooking time preference (15-30 mins easy, 45-60 mins moderate, No time limit), Kitchen setup (Air Fryer, Full Kitchen, Basic Kitchen),How often you want to cook (Daily 3 meals, Daily 2 meals, Weekend only), Veg/Non Veg week day selection, Weekly budget (0-10000) 
+    11. Cooking level; How user is good in kitchen (No experience, Can make noodles, Can make simple dishes, Can make complex dishes)
+    12. Your Personalized plan will be generated based on your inputs(BMI, BMR, TDEE, Daily goal), Protein target
+
+    
